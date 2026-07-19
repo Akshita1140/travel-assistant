@@ -58,22 +58,22 @@ Under the hood, every message does two jobs at once: it produces a natural reply
 flowchart TB
     subgraph Client["Client — React (Vite)"]
         UI["ChatWindow + FieldPanel"]
-        State["App state\n(messages, lead snapshot)"]
-        API["api.js\n(fetch wrapper)"]
+        State["App state<br/>(messages, lead snapshot)"]
+        API["api.js<br/>(fetch wrapper)"]
     end
 
     subgraph Server["Server — Node.js / Express"]
-        MW["Middleware\n(helmet, cors, rate-limit,\ninput validation, conversation lock)"]
+        MW["Middleware<br/>(helmet, cors, rate-limit,<br/>input validation, conversation lock)"]
         Route["/api/chat"]
-        LLM["llmService.js\n(prompt + parsing)"]
+        LLM["llmService.js<br/>(prompt + parsing)"]
     end
 
     subgraph Data["Data"]
-        Mongo[("MongoDB\nLead documents")]
+        Mongo[("MongoDB<br/>Lead documents")]
     end
 
     subgraph External["External"]
-        Groq["Groq API\n(Llama 3.3 70B)"]
+        Groq["Groq API<br/>(Llama 3.3 70B)"]
     end
 
     UI --> State --> API
@@ -113,18 +113,18 @@ sequenceDiagram
 ```mermaid
 flowchart LR
     A([New message]) --> B{Classify language}
-    B -- Committal\n"planning", "booking",\nspecific numbers/dates --> C[Higher score weight]
-    B -- Exploratory\n"maybe", "not sure",\nasking for options --> D[Lower score weight]
-    C --> E{Score >= 60 AND\nno contact yet?}
-    D --> F[Continue conversation\nno contact ask]
-    E -- Yes --> G["Offer consultant\n(soft ask, never repeated\nif declined)"]
-    E -- No --> F
-    G --> H{Name + phone\ngiven?}
-    H -- Yes --> I["qualificationStatus: Lead\n(score >= 60, contact present)"]
-    H -- No --> J["qualificationStatus: Exploratory"]
-    F --> K{Score < 20 or\noff-topic?}
-    K -- Yes --> L["qualificationStatus: Not a Lead"]
-    K -- No --> J
+    B -->|Committal: planning, booking,<br/>specific numbers or dates| C[Higher score weight]
+    B -->|Exploratory: maybe, not sure,<br/>asking for options| D[Lower score weight]
+    C --> E{Score 60+ and<br/>no contact yet?}
+    D --> F[Continue conversation,<br/>no contact ask]
+    E -->|Yes| G[Offer consultant -<br/>soft ask, never repeated if declined]
+    E -->|No| F
+    G --> H{Name and phone given?}
+    H -->|Yes| I[Status: Lead -<br/>score 60+, contact present]
+    H -->|No| J[Status: Exploratory]
+    F --> K{Score under 20<br/>or off-topic?}
+    K -->|Yes| L[Status: Not a Lead]
+    K -->|No| J
 ```
 
 ### Folder Structure
