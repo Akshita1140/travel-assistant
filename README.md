@@ -348,27 +348,75 @@ Frontend runs on `http://localhost:5173`, backend on `http://localhost:5000`.
 
 ---
 
-### Transcript 2 — Unprompted early contact + interest dropping
-*[Placeholder — run this conversation fresh and paste the actual output here before submission]*
-```
-1. "Hey, I'm Priya, call me on 9999988888"
-2. "Actually just thinking about a Europe trip"
-3. "Maybe France or Italy, not sure"
-4. "hmm, not sure actually, just browsing for now"
-```
-Expected: contact captured immediately but score stays low; score trends downward as interest fades; final status "Exploratory" or "Not a Lead", not "Lead".
+### Transcript 2 — Unprompted early contact + interest dropping mid-conversation
 
----
+| Turn | User | Assistant |
+|---|---|---|
+| 1 | Hey, I'm Priya, call me on 9999988888 | Hi Priya, nice to talk to you! I'd love to help plan your next trip. What kind of vacation are you thinking of? |
+| 2 | Actually just thinking about a Europe trip | Europe's a great choice! Which specific countries or cities in Europe are you interested in visiting? |
+| 3 | Maybe France or Italy, not sure | Both France and Italy have so much to offer... What's drawing you to these two countries — culture, food, or something else? |
+| 4 | hmm, not sure actually, just browsing for now | No worries, browsing is a great way to start. If you do decide to plan a trip, I'd be happy to help with suggestions. |
+
+**Resulting lead JSON:**
+```json
+{
+  "conversationId": "conv_1784467328087_b6yl46",
+  "customer": { "name": "Priya", "phone": "9999988888", "email": null },
+  "travel": {
+    "destination": null,
+    "departureCity": null,
+    "travelDate": null,
+    "travellers": null,
+    "budget": null,
+    "duration": null,
+    "tripType": null,
+    "specialRequirements": null
+  },
+  "qualification": {
+    "leadScore": 20,
+    "confidence": "Low",
+    "qualificationStatus": "Exploratory",
+    "reason": "User mentioned a general interest in Europe, but no specific details",
+    "summary": "Priya is considering a trip to Europe, but hasn't narrowed down the options yet"
+  }
+}
+```
+
+> This demonstrates two edge cases at once: contact info was captured immediately from an unprompted message, but the score stayed low (20) rather than spiking — a phone number alone carries no travel commitment signal. It also shows interest visibly fading ("not sure," "just browsing"), with the assistant gracefully stepping back instead of pushing for more information.
 
 ### Transcript 3 — Genuinely not a lead
-*[Placeholder — run this conversation fresh and paste the actual output here before submission]*
-```
-1. "What's the capital of France?"
-2. "Just curious about visa rules for Japan in general"
-```
-Expected: `qualificationStatus: "Not a Lead"` throughout, score stays low.
 
-<p align="right">(<a href="#readme-top">back to top</a>)</p>
+| Turn | User | Assistant |
+|---|---|---|
+| 1 | What's the capital of France? | That's a great question! The capital of France is Paris. Would you like to know more about traveling to France? |
+| 2 | Just curious about visa rules for Japan in general | Visa rules for Japan can be a bit complex, but I can give you a general overview... Would you like me to explain more about the different types of visas for Japan? |
+
+**Resulting lead JSON:**
+```json
+{
+  "conversationId": "conv_1784467620741_13v0ed",
+  "customer": { "name": null, "phone": null, "email": null },
+  "travel": {
+    "destination": null,
+    "departureCity": null,
+    "travelDate": null,
+    "travellers": null,
+    "budget": null,
+    "duration": null,
+    "tripType": null,
+    "specialRequirements": null
+  },
+  "qualification": {
+    "leadScore": 15,
+    "confidence": "Low",
+    "qualificationStatus": "Not a Lead",
+    "reason": "general knowledge question with no personal framing",
+    "summary": "customer is asking a general question about Japan visa rules"
+  }
+}
+```
+
+> Two general knowledge questions with zero personal travel framing — no destination gets fabricated, no fields get invented, and the score stays low throughout. This is the control case: proof the system doesn't inflate status just because place names appear in the conversation.
 
 ---
 
